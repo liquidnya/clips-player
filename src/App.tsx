@@ -122,32 +122,34 @@ function useObs() {
 
 type State =
   | {
-      type: "loading";
-    }
+    type: "loading";
+  }
   | {
-      type: "timeout";
-    }
+    type: "timeout";
+  }
   | {
-      type: "authenticated";
-    }
+    type: "authenticated";
+  }
   | ({
-      type: "deviceCode";
-    } & DeviceAuthorizationResponse)
+    type: "deviceCode";
+  } & DeviceAuthorizationResponse)
   | {
-      type: "responseError";
-      e: ResponseError;
-    }
+    type: "responseError";
+    e: ResponseError;
+  }
   | {
-      type: "error";
-      e: unknown;
-    };
+    type: "error";
+    e: unknown;
+  };
 
 function VideoPlayer({
   clip,
+  landscape_download_url,
   game,
   setRunning,
 }: {
   clip: HelixClip;
+  landscape_download_url: string;
   game: HelixGame | undefined;
   setRunning: (value: boolean) => void;
 }) {
@@ -169,27 +171,13 @@ function VideoPlayer({
 
   return (
     <>
-      <iframe
-        onLoad={() => {
-          console.log("iframe loaded");
-          setTimeout(
-            () => {
-              setRunning(false);
-            },
-            Math.max(0, clip.duration * 1000 + loadWaitMs),
-          );
-        }}
+      <video
         onError={() => {
           console.log("iframe error");
           setTimeout(() => {
             setRunning(false);
           }, errorWaitMs);
-        }}
-        src={url.toString()}
-        height="100%"
-        width="100%"
-        allowFullScreen={true}
-      />
+        }} onEnded={() => setRunning(false)} autoPlay={true} src={landscape_download_url} height="100%" width="100%" controls={false} />
 
       <div className="overlay overlay-top">
         {renderGame(renderClip(top, clip), game)}
@@ -206,6 +194,8 @@ function Login({
   setUser,
 }: Pick<ReturnType<typeof useDcf>, "user" | "setUser">) {
   const [state, setState] = useState<State>({ type: "loading" });
+
+  const {scopes} = useDcf();
 
   useEffect(() => {
     console.log("login");
@@ -226,7 +216,7 @@ function Login({
       const subscription = deviceCodeGrantFlow({
         clientId: import.meta.env.VITE_CLIENT_ID ?? "",
         twitch: true,
-        scopes: [],
+        scopes,
       }).subscribe({
         next: (item) => {
           console.log("flow item", item);
@@ -380,8 +370,7 @@ function App() {
       if (user === null) {
         return [];
       }
-      return await apiClient.asIntent(["chat"], async (client) => {
-        console.log("meow!");
+      return await apiClient.asIntent(["clips"], async (client) => {
         if (signal.aborted) {
           return [];
         }
@@ -465,7 +454,42 @@ function App() {
       };
     }
   }, [clips, running, storePrefix]);
+
+  const { data: downloads, error: downloadsError } = useQuery({
+    queryKey: ["clips", "downloads", video?.clip.id],
+    queryFn: async (ctx) => {
+      const clip_id = ctx.queryKey[2];
+      if (user === null || clip_id === undefined) {
+        return null;
+      }
+      return await apiClient.asIntent(["clips"], async (client) => {
+        const response: unknown = await client.callApi({
+          type: "helix",
+          url: "clips/downloads",
+          auth: true,
+          method: "GET",
+          scopes: ["channel:manage:clips"],
+          query: {
+            "editor_id": user.userId,
+            "broadcaster_id": user.userId,
+            "clip_id": clip_id
+          },
+          userId: user.userId
+      });
+      return z.object({
+        data: z.object({
+          clip_id: z.string(),
+          landscape_download_url: z.string().nullable(),
+          portrait_download_url: z.string().nullable(),
+        }).array()
+      }).parse(response);
+    });
+    },
+    initialData: null
+  });
+
   const status = useObs();
+
 
   useEffect(() => {
     if (video?.clip) {
@@ -507,6 +531,12 @@ function App() {
       localStorage.removeItem(`${storePrefix}current-game`);
     }
   }, [video, storePrefix]);
+
+  useEffect(() => {
+    if (downloadsError != null) {
+      console.log(downloadsError);
+    }
+  }, [downloadsError]);
 
   if (error !== null) {
     return (
@@ -563,11 +593,12 @@ function App() {
     );
   }
 
-  if (video !== undefined) {
+  if (video !== undefined && downloads !== null) {
     return (
       <VideoPlayer
         key={video.key}
         clip={video.clip}
+        landscape_download_url={downloads.data[0].landscape_download_url!}
         game={video.game}
         setRunning={setRunning}
       />

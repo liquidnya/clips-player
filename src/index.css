@@ -1,7 +1,7 @@
 :root {
   font-size: 3.2em;
 }
-iframe {
+video {
   position: fixed;
   background: #000;
   border: none;

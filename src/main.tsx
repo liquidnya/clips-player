@@ -34,8 +34,8 @@ if (textOnly) {
 
   const dcfConfig: DcfProviderProps = {
     clientId: import.meta.env.VITE_CLIENT_ID ?? "",
-    intents: ["chat"],
-    scopes: ["chat:read"],
+    intents: ["clips"],
+    scopes: ["channel:manage:clips"],
   };
 
   // legacy migration code
