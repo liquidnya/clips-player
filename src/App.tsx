@@ -122,25 +122,25 @@ function useObs() {
 
 type State =
   | {
-    type: "loading";
-  }
+      type: "loading";
+    }
   | {
-    type: "timeout";
-  }
+      type: "timeout";
+    }
   | {
-    type: "authenticated";
-  }
+      type: "authenticated";
+    }
   | ({
-    type: "deviceCode";
-  } & DeviceAuthorizationResponse)
+      type: "deviceCode";
+    } & DeviceAuthorizationResponse)
   | {
-    type: "responseError";
-    e: ResponseError;
-  }
+      type: "responseError";
+      e: ResponseError;
+    }
   | {
-    type: "error";
-    e: unknown;
-  };
+      type: "error";
+      e: unknown;
+    };
 
 function VideoPlayer({
   clip,
@@ -177,7 +177,14 @@ function VideoPlayer({
           setTimeout(() => {
             setRunning(false);
           }, errorWaitMs);
-        }} onEnded={() => setRunning(false)} autoPlay={true} src={landscape_download_url} height="100%" width="100%" controls={false} />
+        }}
+        onEnded={() => setRunning(false)}
+        autoPlay={true}
+        src={landscape_download_url}
+        height="100%"
+        width="100%"
+        controls={false}
+      />
 
       <div className="overlay overlay-top">
         {renderGame(renderClip(top, clip), game)}
@@ -195,7 +202,7 @@ function Login({
 }: Pick<ReturnType<typeof useDcf>, "user" | "setUser">) {
   const [state, setState] = useState<State>({ type: "loading" });
 
-  const {scopes} = useDcf();
+  const { scopes } = useDcf();
 
   useEffect(() => {
     console.log("login");
@@ -272,7 +279,7 @@ function Login({
     return () => {
       controller.abort();
     };
-  }, [user, setUser]);
+  }, [user, setUser, scopes]);
 
   if (
     state.type === "loading" ||
@@ -470,26 +477,29 @@ function App() {
           method: "GET",
           scopes: ["channel:manage:clips"],
           query: {
-            "editor_id": user.userId,
-            "broadcaster_id": user.userId,
-            "clip_id": clip_id
+            editor_id: user.userId,
+            broadcaster_id: user.userId,
+            clip_id: clip_id,
           },
-          userId: user.userId
+          userId: user.userId,
+        });
+        return z
+          .object({
+            data: z
+              .object({
+                clip_id: z.string(),
+                landscape_download_url: z.string().nullable(),
+                portrait_download_url: z.string().nullable(),
+              })
+              .array(),
+          })
+          .parse(response);
       });
-      return z.object({
-        data: z.object({
-          clip_id: z.string(),
-          landscape_download_url: z.string().nullable(),
-          portrait_download_url: z.string().nullable(),
-        }).array()
-      }).parse(response);
-    });
     },
-    initialData: null
+    initialData: null,
   });
 
   const status = useObs();
-
 
   useEffect(() => {
     if (video?.clip) {
