@@ -1,5 +1,5 @@
 import { createContext } from "react";
-import { AccessToken, AccessTokenWithUserId } from "@twurple/auth";
+import type { AccessToken, AccessTokenWithUserId } from "@twurple/auth";
 import DeviceFlowAuthProvider from "./auth-provider";
 import { ApiClient } from "@twurple/api";
 

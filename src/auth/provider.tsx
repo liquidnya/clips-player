@@ -1,14 +1,14 @@
 import {
-  PropsWithChildren,
+  type PropsWithChildren,
   useCallback,
   useEffect,
   useMemo,
   useState,
 } from "react";
 import DcfContext from "./context";
-import DcfProviderProps from "./provider-props";
+import type DcfProviderProps from "./provider-props";
 import DeviceFlowAuthProvider from "./auth-provider";
-import { AccessToken, AccessTokenWithUserId } from "@twurple/auth";
+import type { AccessToken, AccessTokenWithUserId } from "@twurple/auth";
 import LocalStorageSyncStore from "./store";
 import DeviceFlowStateSchema from "./state";
 import { ApiClient } from "@twurple/api";

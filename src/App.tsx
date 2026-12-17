@@ -1,11 +1,11 @@
 import { useEffect, useLayoutEffect, useState } from "react";
 import {
-  DeviceAuthorizationResponse,
   deviceCodeGrantFlow,
   OAuthError,
   ResponseError,
   TwitchError,
 } from "./auth/device-code-grant-flow";
+import type {DeviceAuthorizationResponse} from "./auth/device-code-grant-flow";
 import QRCode from "react-qr-code";
 import { useQuery } from "@tanstack/react-query";
 import { HelixClip, HelixGame } from "@twurple/api";

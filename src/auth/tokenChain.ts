@@ -1,12 +1,12 @@
-import { DeviceFlowState } from "./state";
+import type { DeviceFlowState } from "./state";
 import { HttpStatusCodeError } from "@twurple/api-call";
 import {
-  AccessToken,
   accessTokenIsExpired,
   getTokenInfo,
   InvalidTokenError,
   refreshUserToken,
 } from "@twurple/auth";
+import type { AccessToken } from "@twurple/auth";
 import { z } from "zod";
 
 export interface HandlerOptions {

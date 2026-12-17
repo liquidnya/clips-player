@@ -7,9 +7,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 import "bootstrap/dist/css/bootstrap.min.css";
 import DcfProvider from "./auth/provider.tsx";
-import DcfProviderProps from "./auth/provider-props.ts";
+import type DcfProviderProps from "./auth/provider-props.ts";
 import { z } from "zod";
-import { DeviceFlowState } from "./auth/state.ts";
+import type { DeviceFlowState } from "./auth/state.ts";
 
 const href = new URL(window.location.href);
 const textOnly =

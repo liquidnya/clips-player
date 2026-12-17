@@ -1,4 +1,4 @@
-import { z, ZodType, ZodTypeDef } from "zod";
+import { z, ZodType } from "zod";
 import EventEmitter from "eventemitter3";
 import LockController from "./lock-controller";
 
@@ -19,12 +19,12 @@ export interface SyncStore<V> {
 }
 
 export interface LocalStorageSyncStoreEventTypes<
-  Z extends ZodType<unknown, ZodTypeDef, unknown>,
+  Z extends ZodType<unknown>,
 > {
   change: (this: LocalStorageSyncStore<Z>) => void;
 }
 
-class LocalStorageSyncStore<Z extends ZodType<unknown, ZodTypeDef, unknown>>
+class LocalStorageSyncStore<Z extends ZodType<unknown>>
   implements SyncStore<z.output<Z>>
 {
   private events: EventEmitter<

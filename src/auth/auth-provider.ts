@@ -1,11 +1,12 @@
-import {
+import type {
   AccessToken,
   AccessTokenWithUserId,
   AuthProvider,
 } from "@twurple/auth";
-import { DeviceFlowState } from "./state";
-import { SyncStore } from "./store";
-import { extractUserId, UserIdResolvable } from "@twurple/api";
+import type { DeviceFlowState } from "./state";
+import type { SyncStore } from "./store";
+import { extractUserId } from "@twurple/api";
+import type { UserIdResolvable } from "@twurple/api";
 import tokenChain, { validateAccessToken } from "./tokenChain";
 import LockController from "./lock-controller";
 

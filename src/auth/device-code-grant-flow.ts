@@ -335,7 +335,7 @@ function canRetry(
   if (isConnectionTimeout(e)) {
     // it is recommended to double the interval on connection timeout (exponential backoff)
     // see https://datatracker.ietf.org/doc/html/rfc8628#section-3.5
-    setInterval((interval: number) => (interval *= 2));
+    setInterval((interval: number) => (interval * 2));
     // retry request after interval
     return true;
   }
@@ -347,7 +347,7 @@ function canRetry(
   } else if (oAuthError === OAuthError.SlowDown) {
     // interval needs to be increased by 5 seconds
     // see https://datatracker.ietf.org/doc/html/rfc8628#section-3.5
-    setInterval((interval: number) => (interval += 5));
+    setInterval((interval: number) => (interval + 5));
     // retry request after interval
     return true;
   }

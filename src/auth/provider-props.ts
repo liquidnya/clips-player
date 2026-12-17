@@ -1,5 +1,5 @@
-import { DeviceFlowState } from "./state";
-import { SyncStore } from "./store";
+import type { DeviceFlowState } from "./state";
+import type { SyncStore } from "./store";
 
 interface DcfProviderProps {
   clientId: string;
@@ -9,4 +9,4 @@ interface DcfProviderProps {
   intents: string[];
 }
 
-export default DcfProviderProps;
+export type { DcfProviderProps as default };
